@@ -1,0 +1,6 @@
+# Python dependencies for CpG Islands Analysis
+
+# Required for biological information retrieval from Ensembl API
+# This is optional - the program will work without it, but biological
+# information features will not be available
+requests>=2.25.0
