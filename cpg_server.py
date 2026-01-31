@@ -8,6 +8,7 @@ import json
 import threading
 import configparser
 import sys
+import argparse
 from cpg_analyzer import (
     parse_fasta,
     validate_sequence,
@@ -247,10 +248,49 @@ def load_config(config_file='config.ini'):
 
 
 if __name__ == '__main__':
-    # Load configuration
-    config_file = 'config.ini'
-    if len(sys.argv) > 1:
-        config_file = sys.argv[1]
+    parser = argparse.ArgumentParser(
+        description='CpG Analysis Server - Accepts DNA sequences for CpG content analysis',
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+Examples:
+  # Start with default config.ini
+  python cpg_server.py
 
-    host, port = load_config(config_file)
+  # Start with custom config file
+  python cpg_server.py --config my_config.ini
+
+  # Override config file settings
+  python cpg_server.py --host 0.0.0.0 --port 9000
+
+  # Combine config file with overrides
+  python cpg_server.py --config my_config.ini --host localhost --port 8080
+        """
+    )
+
+    parser.add_argument(
+        '--config',
+        default='config.ini',
+        help='Path to configuration file (default: config.ini)'
+    )
+    parser.add_argument(
+        '--host',
+        help='Server host address (overrides config file)'
+    )
+    parser.add_argument(
+        '--port',
+        type=int,
+        help='Server port number (overrides config file)'
+    )
+
+    args = parser.parse_args()
+
+    # Load config file first
+    host, port = load_config(args.config)
+
+    # Command-line arguments override config file
+    if args.host:
+        host = args.host
+    if args.port:
+        port = args.port
+
     start_server(host, port)

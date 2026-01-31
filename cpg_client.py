@@ -7,6 +7,11 @@ import socket
 import json
 import argparse
 import sys
+import os
+
+# Maximum file size in bytes (10 MB)
+# This prevents memory issues with very large genomic sequence files
+MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
 
 
 def send_request(host, port, request_data):
@@ -50,8 +55,18 @@ def send_request(host, port, request_data):
 def read_sequence_from_file(filename):
     """
     Read DNA sequence from a file.
+    Enforces a maximum file size to prevent memory issues.
     """
     try:
+        # Check file size before reading
+        file_size = os.path.getsize(filename)
+
+        if file_size > MAX_FILE_SIZE:
+            print(f"Error: File '{filename}' is too large ({file_size / (1024*1024):.2f} MB)")
+            print(f"Maximum allowed file size is {MAX_FILE_SIZE / (1024*1024):.0f} MB")
+            print("Consider splitting the sequence or processing it in chunks.")
+            sys.exit(1)
+
         with open(filename, 'r') as f:
             return f.read()
     except FileNotFoundError:
